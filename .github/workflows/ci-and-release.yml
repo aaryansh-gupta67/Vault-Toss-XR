@@ -124,6 +124,13 @@ jobs:
         shell: bash
         run: |
           SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          CMDLINE_DIR="$(ls -d "$SDK_PATH"/cmdline-tools/* | sort -V | tail -n 1)"
+          if [ ! -e "$SDK_PATH/cmdline-tools/latest" ]; then
+            sudo ln -s "$CMDLINE_DIR" "$SDK_PATH/cmdline-tools/latest"
+          fi
+          if [ ! -e "$SDK_PATH/tools" ]; then
+            sudo ln -s "$CMDLINE_DIR" "$SDK_PATH/tools"
+          fi
           mkdir -p ~/.bubblewrap
           bubblewrap updateConfig --jdkPath="$JAVA_HOME" --androidSdkPath="$SDK_PATH" || cat > ~/.bubblewrap/config.json <<EOF
           {
@@ -132,7 +139,13 @@ jobs:
           }
           EOF
           cat ~/.bubblewrap/config.json
-          yes | "$SDK_PATH"/cmdline-tools/*/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+          yes | "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+
+      - name: Build web dist for local TWA icons & manifest
+        shell: bash
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
 
       - name: Prepare signing keystore
         shell: bash
@@ -155,7 +168,23 @@ jobs:
         env:
           CI: 'true'
         run: |
-          timeout 300 bubblewrap update --skipVersionUpgrade --manifest twa-manifest.json < /dev/null || true
+          python3 -m http.server 8787 --bind 127.0.0.1 --directory dist >/tmp/http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" >/dev/null 2>&1 || true' EXIT
+          sleep 1
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("twa-manifest.json")
+          m = json.loads(p.read_text())
+          base = "http://127.0.0.1:8787"
+          m["iconUrl"] = f"{base}/pwa-512x512.png"
+          m["maskableIconUrl"] = f"{base}/pwa-maskable-512x512.png"
+          m["webManifestUrl"] = f"{base}/manifest.webmanifest"
+          for s in m.get("shortcuts", []):
+              s["chosenIconUrl"] = f"{base}/pwa-192x192.png"
+          p.write_text(json.dumps(m, indent=2))
+          PY
+          timeout 300 bubblewrap update --skipVersionUpgrade --manifest twa-manifest.json < /dev/null
           timeout 600 bubblewrap build --skipPwaValidation < /dev/null
 
       - name: Upload APK & AAB artifacts
