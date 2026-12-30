@@ -8,35 +8,35 @@ on:
   workflow_dispatch:
     inputs:
       run_desktop_matrix:
-        description: 'Also run Windows & macOS builds (uses extra Actions minutes on private repos)'
+        description: 'Run Windows & macOS verify builds'
         type: boolean
         required: false
-        default: false
+        default: true
       build_android_packages:
         description: 'Build Android APK & Google Play AAB from twa-manifest.json'
         type: boolean
         required: false
-        default: false
+        default: true
       build_desktop_installers:
         description: 'Build Windows (.exe), Linux (.AppImage/.deb), and macOS (.dmg) installers'
         type: boolean
         required: false
-        default: false
+        default: true
       build_wix_installer:
         description: 'Build WiX Toolset v5 Windows installer (VaultToss-x64.msi & VaultToss-Setup.exe)'
         type: boolean
         required: false
-        default: false
+        default: true
       build_macos_installer:
         description: 'Build branded macOS installer (.app, .dmg & .pkg)'
         type: boolean
         required: false
-        default: false
+        default: true
       build_linux_installer:
         description: 'Build branded Linux GTK3 installer (VaultToss-Linux-Setup.run)'
         type: boolean
         required: false
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_desktop_matrix) && fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
+        os: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.run_desktop_matrix)) && fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
 
     steps:
       - name: Checkout repository
@@ -95,7 +95,7 @@ jobs:
 
   build-android-apk-aab:
     name: Build Android APK & AAB (TWA / XR)
-    if: github.event_name == 'workflow_dispatch' && inputs.build_android_packages
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.build_android_packages)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -150,7 +150,7 @@ jobs:
 
   build-desktop-installers:
     name: Build Desktop Installer (${{ matrix.label }})
-    if: github.event_name == 'workflow_dispatch' && inputs.build_desktop_installers
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.build_desktop_installers)
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -202,7 +202,7 @@ jobs:
 
   build-wix-v5-installer:
     name: Build WiX Toolset v5 Installer (Windows)
-    if: github.event_name == 'workflow_dispatch' && inputs.build_wix_installer
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.build_wix_installer)
     runs-on: windows-latest
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -239,7 +239,7 @@ jobs:
 
   build-macos-branded-installer:
     name: Build Branded macOS Installer (SwiftUI & PKG)
-    if: github.event_name == 'workflow_dispatch' && inputs.build_macos_installer
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.build_macos_installer)
     runs-on: macos-latest
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -268,7 +268,7 @@ jobs:
 
   build-linux-branded-installer:
     name: Build Branded Linux Installer (GTK3)
-    if: github.event_name == 'workflow_dispatch' && inputs.build_linux_installer
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.build_linux_installer)
     runs-on: ubuntu-latest
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
