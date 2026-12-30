@@ -2,6 +2,11 @@
   "name": "vault-toss-xr-desktop",
   "version": "1.0.0",
   "description": "Vault Toss XR desktop app wrapper for Windows (.exe), Linux (.AppImage/.deb), and macOS (.dmg).",
+  "homepage": "https://vaulttoss.app",
+  "author": {
+    "name": "Vault Toss",
+    "email": "support@vaulttoss.app"
+  },
   "private": true,
   "main": "main.cjs",
   "scripts": {
@@ -41,6 +46,7 @@
     "linux": {
       "icon": "../public/pwa-512x512.png",
       "category": "Game",
+      "maintainer": "Vault Toss <support@vaulttoss.app>",
       "target": ["AppImage", "deb"]
     },
     "mac": {

@@ -113,7 +113,9 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
@@ -184,6 +186,13 @@ jobs:
       - name: Install desktop packager dependencies
         working-directory: desktop
         run: npm install --no-audit --no-fund
+
+      - name: Install Linux packaging libraries
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot dpkg || true
+          sudo apt-get install -y libfuse2t64 || sudo apt-get install -y libfuse2 || true
 
       - name: Build ${{ matrix.label }}
         working-directory: desktop
