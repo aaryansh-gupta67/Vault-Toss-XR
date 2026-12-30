@@ -1,0 +1,6 @@
+{
+  "name": "Vault Toss XR",
+  "description": "A 3D hand-tracking physics arcade game where you toss brass coins, gold ingots, and gems into multiplier vaults to stack in-game rewards and unlock upgrades.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
