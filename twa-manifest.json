@@ -1,0 +1,49 @@
+{
+  "packageId": "com.vaulttoss.xr",
+  "host": "ais-pre-twotn6aimml2lhod2xe2vu-563917387865.asia-southeast1.run.app",
+  "name": "Vault Toss XR",
+  "launcherName": "Vault Toss",
+  "display": "standalone",
+  "themeColor": "#0d151e",
+  "themeColorDark": "#070c12",
+  "navigationColor": "#0b1119",
+  "navigationColorDark": "#070c12",
+  "navigationDividerColor": "#0b1119",
+  "navigationDividerColorDark": "#070c12",
+  "backgroundColor": "#0b1119",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://ais-pre-twotn6aimml2lhod2xe2vu-563917387865.asia-southeast1.run.app/pwa-512x512.png",
+  "maskableIconUrl": "https://ais-pre-twotn6aimml2lhod2xe2vu-563917387865.asia-southeast1.run.app/pwa-maskable-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android-build/vault-toss.keystore",
+    "alias": "vault-toss"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Play Vault Toss",
+      "shortName": "Play",
+      "url": "/?autostart=1",
+      "chosenIconUrl": "https://ais-pre-twotn6aimml2lhod2xe2vu-563917387865.asia-southeast1.run.app/pwa-192x192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ais-pre-twotn6aimml2lhod2xe2vu-563917387865.asia-southeast1.run.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": true,
+  "orientation": "any",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0",
+  "minSdkVersion": 24
+}

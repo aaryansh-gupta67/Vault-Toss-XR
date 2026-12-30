@@ -15,15 +15,15 @@ export const PLATFORM_GUIDES: readonly PlatformGuideEntry[] = [
     badge: 'Headsets',
     inputHint: 'Hands · Pinch · VR Controllers',
     installSteps:
-      'Open in Galaxy XR, XREAL AURA, Meta Quest, Pico, or SteamVR browser and tap Enter XR or toggle VR Sanctuary.',
+      'Open in Galaxy XR, XREAL AURA, Meta Quest, Pico, or SteamVR browser (Enter XR / VR toggle). Includes Meta Quest & Android XR TWA APK/AAB config.',
   },
   {
     id: 'android',
     name: 'Android',
-    badge: 'Mobile App',
+    badge: 'APK · AAB · PWA',
     inputHint: 'Touch · Grab · Gamepad',
     installSteps:
-      'Tap Install App below, or open Chrome menu (⋮) → Install app / Add to Home screen.',
+      'Tap Install App or Chrome menu → Install app. Ready to compile signed .apk and Play Store .aab via twa-manifest.json & android-build/build-android.sh.',
   },
   {
     id: 'windows',

@@ -1,0 +1,49 @@
+{
+  "name": "vault-toss-xr-desktop",
+  "version": "1.0.0",
+  "description": "Vault Toss XR desktop app wrapper for Windows (.exe), Linux (.AppImage/.deb), and macOS (.dmg).",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis portable",
+    "build:linux": "electron-builder --linux AppImage deb",
+    "build:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.vaulttoss.xr",
+    "productName": "Vault Toss XR",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../dist",
+        "to": "dist",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "icon": "../public/pwa-512x512.png",
+      "target": ["nsis", "portable"]
+    },
+    "linux": {
+      "icon": "../public/pwa-512x512.png",
+      "category": "Game",
+      "target": ["AppImage", "deb"]
+    },
+    "mac": {
+      "icon": "../public/pwa-512x512.png",
+      "category": "public.app-category.games",
+      "target": ["dmg"]
+    }
+  }
+}

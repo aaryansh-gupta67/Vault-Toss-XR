@@ -6,3 +6,13 @@ coverage/
 *.log
 .env*
 !.env.example
+*.keystore
+*.jks
+*.apk
+*.aab
+desktop/node_modules/
+desktop/release/
+*.exe
+*.dmg
+*.AppImage
+*.deb
