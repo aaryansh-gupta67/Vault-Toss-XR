@@ -17,11 +17,7 @@
            Version="$(var.AppVersion)"
            UpgradeCode="B7A9E2F4-5C13-4D8A-9E62-4F81A2C3D4E5"
            Scope="perMachine"
-           InstallerVersion="500"
-           Compressed="yes">
-
-    <SummaryInformation Description="Vault Toss Installer"
-                        Manufacturer="Vault Toss" />
+           InstallerVersion="500">
 
     <MajorUpgrade DowngradeErrorMessage="A newer version of Vault Toss is already installed."
                   AllowSameVersionUpgrades="yes" />

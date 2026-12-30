@@ -74,43 +74,52 @@ if (-not (Test-Path $UnpackedDir)) {
   throw "Expected unpacked app directory not found: $UnpackedDir"
 }
 
-# 4. Generate valid Windows .ico from public\pwa-512x512.png if not already present
+# 4. Generate valid Windows .ico from public\pwa-512x512.png using Windows PowerShell 5.1
+#    (pwsh 7 on windows-latest does not always expose System.Drawing.Bitmap directly).
 if (-not (Test-Path $IconPath)) {
   $SourcePng = Join-Path $RepoRoot "public\pwa-512x512.png"
   if (Test-Path $SourcePng) {
     Write-Host "Generating VaultToss.ico from public\pwa-512x512.png..." -ForegroundColor Cyan
-    Add-Type -AssemblyName System.Drawing
-    $srcImg = [System.Drawing.Image]::FromFile($SourcePng)
-    try {
-      $bmp = New-Object System.Drawing.Bitmap($srcImg, 256, 256)
-      $msPng = New-Object System.IO.MemoryStream
-      $bmp.Save($msPng, [System.Drawing.Imaging.ImageFormat]::Png)
-      $pngBytes = $msPng.ToArray()
-
-      $fs = [System.IO.File]::Create($IconPath)
-      $bw = New-Object System.IO.BinaryWriter($fs)
-      try {
-        # Minimal valid single-frame 256x256 PNG-in-ICO header
-        $bw.Write([UInt16]0)   # Reserved
-        $bw.Write([UInt16]1)   # Type = ICO
-        $bw.Write([UInt16]1)   # Image count = 1
-        $bw.Write([byte]0)     # Width (0 = 256)
-        $bw.Write([byte]0)     # Height (0 = 256)
-        $bw.Write([byte]0)     # Color palette
-        $bw.Write([byte]0)     # Reserved
-        $bw.Write([UInt16]1)   # Color planes
-        $bw.Write([UInt16]32)  # Bits per pixel
-        $bw.Write([UInt32]$pngBytes.Length)
-        $bw.Write([UInt32]22)  # Offset to image data
-        $bw.Write($pngBytes)
-      } finally {
-        $bw.Dispose()
-        $fs.Dispose()
-        $msPng.Dispose()
-        $bmp.Dispose()
+    $icoScript = @"
+Add-Type -AssemblyName System.Drawing
+`$srcImg = [System.Drawing.Image]::FromFile('$($SourcePng.Replace("'", "''"))')
+try {
+  `$bmp = New-Object System.Drawing.Bitmap(`$srcImg, 256, 256)
+  `$msPng = New-Object System.IO.MemoryStream
+  `$bmp.Save(`$msPng, [System.Drawing.Imaging.ImageFormat]::Png)
+  `$pngBytes = `$msPng.ToArray()
+  `$fs = [System.IO.File]::Create('$($IconPath.Replace("'", "''"))')
+  `$bw = New-Object System.IO.BinaryWriter(`$fs)
+  try {
+    `$bw.Write([UInt16]0)
+    `$bw.Write([UInt16]1)
+    `$bw.Write([UInt16]1)
+    `$bw.Write([byte]0)
+    `$bw.Write([byte]0)
+    `$bw.Write([byte]0)
+    `$bw.Write([byte]0)
+    `$bw.Write([UInt16]1)
+    `$bw.Write([UInt16]32)
+    `$bw.Write([UInt32]`$pngBytes.Length)
+    `$bw.Write([UInt32]22)
+    `$bw.Write(`$pngBytes)
+  } finally {
+    `$bw.Dispose()
+    `$fs.Dispose()
+    `$msPng.Dispose()
+    `$bmp.Dispose()
+  }
+} finally {
+  `$srcImg.Dispose()
+}
+"@
+    if (Get-Command powershell.exe -ErrorAction SilentlyContinue) {
+      & powershell.exe -NoProfile -NonInteractive -Command $icoScript
+      if ($LASTEXITCODE -ne 0) {
+        throw "Failed to generate VaultToss.ico via powershell.exe"
       }
-    } finally {
-      $srcImg.Dispose()
+    } else {
+      throw "powershell.exe not found to generate VaultToss.ico"
     }
   }
 }
@@ -149,9 +158,12 @@ $msiArgs = @(
 if (Test-Path $IconPath) {
   $msiArgs += @("-d", "IconFile=$IconPath")
 }
-& wix @msiArgs
-if ($LASTEXITCODE -ne 0) {
-  throw "WiX MSI build failed with exit code $LASTEXITCODE"
+$wixMsiOutput = & wix @msiArgs 2>&1
+$wixMsiExit = $LASTEXITCODE
+$wixMsiOutput | ForEach-Object { Write-Host $_ }
+if ($wixMsiExit -ne 0) {
+  $details = ($wixMsiOutput | Out-String).Trim()
+  throw "WiX MSI build failed with exit code $wixMsiExit`n$details"
 }
 
 # 7. Publish custom WPF out-of-process Bootstrapper Application (VaultTossBA.exe)
@@ -206,9 +218,12 @@ $bundleArgs = @(
   "-d", "AppVersion=$Version",
   "-o", $SetupPath
 )
-& wix @bundleArgs
-if ($LASTEXITCODE -ne 0) {
-  throw "WiX Burn bundle build failed with exit code $LASTEXITCODE"
+$wixBundleOutput = & wix @bundleArgs 2>&1
+$wixBundleExit = $LASTEXITCODE
+$wixBundleOutput | ForEach-Object { Write-Host $_ }
+if ($wixBundleExit -ne 0) {
+  $details = ($wixBundleOutput | Out-String).Trim()
+  throw "WiX Burn bundle build failed with exit code $wixBundleExit`n$details"
 }
 
 Write-Host ""

@@ -120,6 +120,20 @@ jobs:
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
 
+      - name: Configure Bubblewrap JDK & Android SDK paths
+        shell: bash
+        run: |
+          SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p ~/.bubblewrap
+          bubblewrap updateConfig --jdkPath="$JAVA_HOME" --androidSdkPath="$SDK_PATH" || cat > ~/.bubblewrap/config.json <<EOF
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$SDK_PATH"
+          }
+          EOF
+          cat ~/.bubblewrap/config.json
+          yes | "$SDK_PATH"/cmdline-tools/*/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+
       - name: Prepare signing keystore
         shell: bash
         env:
@@ -137,9 +151,12 @@ jobs:
             -dname "CN=Vault Toss XR, O=Vault Toss, C=US"
 
       - name: Build APK and AAB with Bubblewrap
+        shell: bash
+        env:
+          CI: 'true'
         run: |
-          yes | bubblewrap update --skipVersionUpgrade || true
-          yes | bubblewrap build --skipPwaValidation
+          timeout 300 bubblewrap update --skipVersionUpgrade --manifest twa-manifest.json < /dev/null || true
+          timeout 600 bubblewrap build --skipPwaValidation < /dev/null
 
       - name: Upload APK & AAB artifacts
         uses: actions/upload-artifact@v4

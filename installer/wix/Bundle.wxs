@@ -37,6 +37,7 @@
     <Chain>
       <MsiPackage Id="VaultTossMsi"
                   SourceFile="$(var.MsiFile)"
+                  Compressed="yes"
                   DisplayInternalUI="no"
                   Permanent="no"
                   Vital="yes" />
