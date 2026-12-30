@@ -1,0 +1,235 @@
+<Window x:Class="VaultTossBA.InstallerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Vault Toss"
+        Width="520"
+        Height="296"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Inter, Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        MouseLeftButtonDown="OnWindowDrag">
+
+  <Window.Resources>
+    <!-- Dark gradient background matching Vault Toss visual identity -->
+    <LinearGradientBrush x:Key="DarkBgBrush" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#142233" Offset="0.0" />
+      <GradientStop Color="#0C1520" Offset="0.52" />
+      <GradientStop Color="#060A10" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Subtle warm top-right ambient glow -->
+    <RadialGradientBrush x:Key="AmbientGlowBrush" Center="0.86,0.12" RadiusX="0.55" RadiusY="0.65">
+      <GradientStop Color="#28F5C84B" Offset="0.0" />
+      <GradientStop Color="#00F5C84B" Offset="1.0" />
+    </RadialGradientBrush>
+
+    <!-- Gradient yellow progress line brush -->
+    <LinearGradientBrush x:Key="YellowLineBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+      <GradientStop Color="#FFF2B2" Offset="0.0" />
+      <GradientStop Color="#F4C84E" Offset="0.52" />
+      <GradientStop Color="#D8961C" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Subtle border stroke -->
+    <LinearGradientBrush x:Key="ShellBorderBrush" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#59F4C84E" Offset="0.0" />
+      <GradientStop Color="#2C3E52" Offset="0.45" />
+      <GradientStop Color="#1E2B3A" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Finish button style -->
+    <Style x:Key="FinishButtonStyle" TargetType="Button">
+      <Setter Property="FontFamily" Value="{Binding FontFamily, RelativeSource={RelativeSource AncestorType=Window}}" />
+      <Setter Property="FontSize" Value="13.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#0B1118" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="28,10" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="BtnBorder"
+                    CornerRadius="8"
+                    Padding="{TemplateBinding Padding}">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                  <GradientStop Color="#FFF0A8" Offset="0.0" />
+                  <GradientStop Color="#F2C242" Offset="0.55" />
+                  <GradientStop Color="#D19019" Offset="1.0" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="BtnBorder" Property="Background">
+                  <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop Color="#FFF6C4" Offset="0.0" />
+                      <GradientStop Color="#F9CE59" Offset="0.55" />
+                      <GradientStop Color="#DEA024" Offset="1.0" />
+                    </LinearGradientBrush>
+                  </Setter.Value>
+                </Setter>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.88" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <!-- Outer soft shadow container -->
+  <Border Margin="14"
+          CornerRadius="16"
+          Background="{StaticResource DarkBgBrush}"
+          BorderBrush="{StaticResource ShellBorderBrush}"
+          BorderThickness="1">
+    <Border.Effect>
+      <DropShadowEffect Color="#000000" BlurRadius="24" ShadowDepth="8" Opacity="0.58" />
+    </Border.Effect>
+
+    <Grid ClipToBounds="True">
+      <!-- Subtle top-right radial glow -->
+      <Border CornerRadius="15" Background="{StaticResource AmbientGlowBrush}" IsHitTestVisible="False" />
+
+      <Grid Margin="34,30,34,28">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: Emblem + Title "Vault Toss" -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="44"
+                  Height="44"
+                  CornerRadius="12"
+                  BorderThickness="1"
+                  BorderBrush="#59F4C84E">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#283546" Offset="0.0" />
+                <GradientStop Color="#141C27" Offset="1.0" />
+              </LinearGradientBrush>
+            </Border.Background>
+            <!-- Crisp geometric Vault Toss coin emblem -->
+            <Canvas Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Ellipse Width="20" Height="20" Canvas.Left="2" Canvas.Top="2"
+                       Stroke="{StaticResource YellowLineBrush}" StrokeThickness="2" />
+              <Path Data="M12,6.5 L16.2,12 L12,17.5 L7.8,12 Z"
+                    Fill="{StaticResource YellowLineBrush}" />
+            </Canvas>
+          </Border>
+
+          <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
+            <TextBlock x:Name="TitleText"
+                       Text="Vault Toss"
+                       FontSize="25"
+                       FontWeight="Bold"
+                       Foreground="#F4F7FA" />
+            <TextBlock x:Name="LocationText"
+                       Text="C:\Program Files\Vault Toss"
+                       FontSize="12"
+                       FontWeight="Normal"
+                       Foreground="#8A9BB0"
+                       Margin="0,2,0,0" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Middle status line (NEVER displays individual filenames) -->
+        <Grid Grid.Row="2" Margin="0,0,0,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <TextBlock x:Name="StatusText"
+                     Grid.Column="0"
+                     Text="Installing files..."
+                     FontSize="13.5"
+                     FontWeight="Medium"
+                     Foreground="#DCE4EE"
+                     VerticalAlignment="Center" />
+
+          <TextBlock x:Name="PercentText"
+                     Grid.Column="1"
+                     Text="0%"
+                     FontSize="12.5"
+                     FontWeight="SemiBold"
+                     Foreground="#F4C84E"
+                     VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Bottom: Gradient Yellow Progress Line / Finish Button -->
+        <StackPanel Grid.Row="3">
+          <!-- Progress track -->
+          <Border x:Name="ProgressTrack"
+                  Height="7"
+                  CornerRadius="3.5"
+                  Background="#1A2634"
+                  ClipToBounds="True">
+            <Grid x:Name="ProgressHost" HorizontalAlignment="Stretch">
+              <!-- Determinate gradient yellow progress fill -->
+              <Border x:Name="ProgressFill"
+                      HorizontalAlignment="Left"
+                      Width="0"
+                      Height="7"
+                      CornerRadius="3.5"
+                      Background="{StaticResource YellowLineBrush}">
+                <Border.Effect>
+                  <DropShadowEffect Color="#F4C84E" BlurRadius="10" ShadowDepth="0" Opacity="0.45" />
+                </Border.Effect>
+              </Border>
+
+              <!-- Indeterminate sliding yellow gradient bar (shown while preparing) -->
+              <Border x:Name="IndeterminateBar"
+                      HorizontalAlignment="Left"
+                      Width="148"
+                      Height="7"
+                      CornerRadius="3.5"
+                      Background="{StaticResource YellowLineBrush}"
+                      Visibility="Visible">
+                <Border.RenderTransform>
+                  <TranslateTransform x:Name="IndeterminateTransform" X="-160" />
+                </Border.RenderTransform>
+              </Border>
+            </Grid>
+          </Border>
+
+          <!-- Finish / Close button row (hidden until finished or error) -->
+          <Grid x:Name="ActionRow" Margin="0,20,0,0" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock x:Name="FooterNote"
+                       Grid.Column="0"
+                       Text="Ready to launch from Start Menu or Desktop."
+                       FontSize="11.5"
+                       Foreground="#8294AA"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+
+            <Button x:Name="FinishButton"
+                    Grid.Column="1"
+                    Content="Finish"
+                    Style="{StaticResource FinishButtonStyle}"
+                    Click="OnFinishClick" />
+          </Grid>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

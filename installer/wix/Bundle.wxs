@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!--
+    WiX Toolset v5 Burn Bootstrapper Bundle for Vault Toss.
+    Launches the custom out-of-process WPF Bootstrapper Application (VaultTossBA.exe)
+    with a dark gradient background, Inter typography, direct install to
+    C:\Program Files\Vault Toss, a gradient yellow progress line showing
+    "Installing files..." (no filenames), and a Finish button on completion.
+    Permanent per-machine install with clean Windows Installed Apps uninstall.
+  -->
+  <?ifndef BaPublishDir?>
+    <?define BaPublishDir = "bin\ba-publish"?>
+  <?endif?>
+  <?ifndef MsiFile?>
+    <?define MsiFile = "out\VaultToss-x64.msi"?>
+  <?endif?>
+  <?ifndef IconFile?>
+    <?define IconFile = "assets\VaultToss.ico"?>
+  <?endif?>
+  <?ifndef AppVersion?>
+    <?define AppVersion = "1.0.0"?>
+  <?endif?>
+
+  <Bundle Name="Vault Toss"
+          Version="$(var.AppVersion)"
+          Manufacturer="Vault Toss"
+          UpgradeCode="C8B4D1A2-6E34-4F9B-8D71-3A52E4F6C7B8"
+          AboutUrl="https://github.com/"
+          DisableModify="yes"
+          IconSourceFile="$(var.IconFile)">
+
+    <!-- WiX v5 out-of-process managed WPF bootstrapper application -->
+    <BootstrapperApplication SourceFile="$(var.BaPublishDir)\VaultTossBA.exe">
+      <PayloadGroupRef Id="VaultTossBAPayloads" />
+    </BootstrapperApplication>
+
+    <Chain>
+      <MsiPackage Id="VaultTossMsi"
+                  SourceFile="$(var.MsiFile)"
+                  DisplayInternalUI="no"
+                  Permanent="no"
+                  Vital="yes" />
+    </Chain>
+  </Bundle>
+</Wix>

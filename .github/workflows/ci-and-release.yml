@@ -22,6 +22,21 @@ on:
         type: boolean
         required: false
         default: false
+      build_wix_installer:
+        description: 'Build WiX Toolset v5 Windows installer (VaultToss-x64.msi & VaultToss-Setup.exe)'
+        type: boolean
+        required: false
+        default: false
+      build_macos_installer:
+        description: 'Build branded macOS installer (.app, .dmg & .pkg)'
+        type: boolean
+        required: false
+        default: false
+      build_linux_installer:
+        description: 'Build branded Linux GTK3 installer (VaultToss-Linux-Setup.run)'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -183,4 +198,104 @@ jobs:
             desktop/release/*.AppImage
             desktop/release/*.deb
             desktop/release/*.dmg
+          retention-days: 14
+
+  build-wix-v5-installer:
+    name: Build WiX Toolset v5 Installer (Windows)
+    if: github.event_name == 'workflow_dispatch' && inputs.build_wix_installer
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install WiX Toolset v5
+        shell: pwsh
+        run: dotnet tool install --global wix --version 5.0.2
+
+      - name: Build WiX v5 MSI and branded VaultToss-Setup.exe
+        shell: pwsh
+        run: .\installer\wix\build-wix.ps1
+
+      - name: Upload WiX v5 installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-toss-wix-v5-windows
+          path: |
+            installer/wix/out/VaultToss-x64.msi
+            installer/wix/out/VaultToss-Setup.exe
+          retention-days: 14
+
+  build-macos-branded-installer:
+    name: Build Branded macOS Installer (SwiftUI & PKG)
+    if: github.event_name == 'workflow_dispatch' && inputs.build_macos_installer
+    runs-on: macos-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build macOS branded installer (.app, .dmg, .pkg)
+        run: |
+          chmod +x installer/macos/build-macos.sh installer/macos/uninstall-vault-toss.sh
+          ./installer/macos/build-macos.sh
+
+      - name: Upload macOS branded installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-toss-macos-installer
+          path: |
+            installer/macos/out/VaultToss-macOS-Installer.dmg
+            installer/macos/out/VaultToss-macOS.pkg
+          retention-days: 14
+
+  build-linux-branded-installer:
+    name: Build Branded Linux Installer (GTK3)
+    if: github.event_name == 'workflow_dispatch' && inputs.build_linux_installer
+    runs-on: ubuntu-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install GTK3 development libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc pkg-config libgtk-3-dev
+
+      - name: Build Linux branded GTK3 installer (.run & .tar.gz)
+        run: |
+          chmod +x installer/linux/build-linux.sh installer/linux/install-helper.sh
+          ./installer/linux/build-linux.sh
+
+      - name: Upload Linux branded installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-toss-linux-installer
+          path: |
+            installer/linux/out/VaultToss-Linux-Setup.run
+            installer/linux/out/VaultToss-Linux-Setup.tar.gz
           retention-days: 14

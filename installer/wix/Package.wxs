@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!--
+    WiX Toolset v5 per-machine MSI for Vault Toss.
+    Installs permanently to C:\Program Files\Vault Toss and registers a clean
+    Add/Remove Programs entry so uninstalling removes all files and shortcuts.
+  -->
+  <?ifndef SourceDir?>
+    <?define SourceDir = "..\..\desktop\release\win-unpacked"?>
+  <?endif?>
+  <?ifndef AppVersion?>
+    <?define AppVersion = "1.0.0"?>
+  <?endif?>
+
+  <Package Name="Vault Toss"
+           Manufacturer="Vault Toss"
+           Version="$(var.AppVersion)"
+           UpgradeCode="B7A9E2F4-5C13-4D8A-9E62-4F81A2C3D4E5"
+           Scope="perMachine"
+           InstallerVersion="500"
+           Compressed="yes">
+
+    <SummaryInformation Description="Vault Toss Installer"
+                        Manufacturer="Vault Toss" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Vault Toss is already installed."
+                  AllowSameVersionUpgrades="yes" />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- Add/Remove Programs metadata -->
+    <Property Id="ARPCOMMENTS" Value="Vault Toss 3D physics coin-toss arcade experience." />
+    <Property Id="ARPCONTACT" Value="Vault Toss" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/" />
+    <Property Id="ARPNOMODIFY" Value="yes" />
+    <Property Id="ARPNOREPAIR" Value="yes" />
+
+    <!-- Optional application icon when provided by build-wix.ps1 -->
+    <?ifdef IconFile?>
+      <Icon Id="VaultTossIcon.ico" SourceFile="$(var.IconFile)" />
+      <Property Id="ARPPRODUCTICON" Value="VaultTossIcon.ico" />
+    <?endif?>
+
+    <!-- Direct permanent install path: C:\Program Files\Vault Toss -->
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="Vault Toss" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Vault Toss" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- WiX v5 native file harvesting (no heat.exe required) -->
+    <ComponentGroup Id="VaultTossFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.SourceDir)\**" />
+    </ComponentGroup>
+
+    <!-- Start Menu & Desktop shortcuts with clean uninstall removal -->
+    <ComponentGroup Id="VaultTossShortcuts">
+      <Component Id="StartMenuShortcutComponent"
+                 Directory="ApplicationProgramsFolder"
+                 Guid="2E6F1A4B-8D3C-4E75-9A1B-6C5D4E3F2A10">
+        <Shortcut Id="ApplicationStartMenuShortcut"
+                  Name="Vault Toss"
+                  Description="Launch Vault Toss"
+                  Target="[INSTALLFOLDER]Vault Toss XR.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="CleanUpStartMenuFolder"
+                      Directory="ApplicationProgramsFolder"
+                      On="uninstall" />
+        <RegistryValue Root="HKLM"
+                       Key="Software\Vault Toss"
+                       Name="StartMenuShortcut"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+
+      <Component Id="DesktopShortcutComponent"
+                 Directory="DesktopFolder"
+                 Guid="3F7A2B5C-9E4D-4F86-AB2C-7D6E5F4A3B21">
+        <Shortcut Id="ApplicationDesktopShortcut"
+                  Name="Vault Toss"
+                  Description="Launch Vault Toss"
+                  Target="[INSTALLFOLDER]Vault Toss XR.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKLM"
+                       Key="Software\Vault Toss"
+                       Name="DesktopShortcut"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+
+      <!-- Track install directory explicitly for clean uninstall -->
+      <Component Id="InstallMetadataComponent"
+                 Directory="INSTALLFOLDER"
+                 Guid="4A8B3C6D-0F5E-4A97-BC3D-8E7F6A5B4C32">
+        <RegistryValue Root="HKLM"
+                       Key="Software\Vault Toss"
+                       Name="InstallDir"
+                       Type="string"
+                       Value="[INSTALLFOLDER]"
+                       KeyPath="yes" />
+        <RegistryValue Root="HKLM"
+                       Key="Software\Vault Toss"
+                       Name="Version"
+                       Type="string"
+                       Value="$(var.AppVersion)" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="MainFeature"
+             Title="Vault Toss"
+             Level="1"
+             Absent="disallow">
+      <ComponentGroupRef Id="VaultTossFiles" />
+      <ComponentGroupRef Id="VaultTossShortcuts" />
+    </Feature>
+  </Package>
+</Wix>
